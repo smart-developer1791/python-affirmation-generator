@@ -1,0 +1,145 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Python Affirmation Generator — Animated Edition</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX CDN -->
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+
+    <style>
+      /* gradient background animation */
+      .bg-animated {
+        background: linear-gradient(120deg, #0f172a, #1e3a8a, #6d28d9);
+        background-size: 300% 300%;
+        animation: gradientShift 12s ease infinite;
+      }
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* glassmorphism card tweak */
+      .glass {
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(8px) saturate(120%);
+        -webkit-backdrop-filter: blur(8px) saturate(120%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      /* small ripple effect for button */
+      .ripple {
+        position: relative;
+        overflow: hidden;
+      }
+      .ripple::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.15);
+        display: block;
+        opacity: 0;
+        border-radius: 9999px;
+        transform: scale(1);
+        transition: transform 0.6s, opacity 0.6s;
+        pointer-events: none;
+      }
+      .ripple:active::after {
+        opacity: 1;
+        transform: scale(60);
+        transition: transform 0.6s, opacity 0.6s;
+      }
+    </style>
+  </head>
+  <body class="bg-animated min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-3xl w-full">
+      <header class="mb-8 text-center text-white">
+        <h1
+          class="text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-lg"
+        >
+          Python Affirmation Generator
+        </h1>
+        <p class="mt-3 text-lg text-indigo-100/80">
+          Animated, responsive facts with FastAPI, HTMX & Tailwind
+        </p>
+      </header>
+
+      <main class="w-full">
+        <!-- container for the fact card (HTMX will swap this element's content) -->
+        <div
+          id="fact-container"
+          hx-get="/fact"
+          hx-trigger="load, refreshFact"
+          hx-target="#fact-container"
+          hx-swap="innerHTML"
+          class="flex items-center justify-center"
+        >
+          <!-- initial server-rendered fragment -->
+          {% include "fact_partial.html" %}
+        </div>
+      </main>
+
+      <footer class="mt-8 text-center text-indigo-100/70">
+        <small
+          >Powered by <strong>affirmations.dev</strong> •
+          <code>/api/fact</code> available</small
+        >
+      </footer>
+    </div>
+
+    <!-- optional: small script to add keyboard (space) trigger for new fact -->
+    <script>
+      /**
+       * Attach a Spacebar trigger to refresh the fact via HTMX.
+       * This function is safe to call multiple times after HTMX swaps.
+       */
+      function attachSpaceTrigger() {
+        const container = document.querySelector("#fact-container");
+        if (!container) return;
+
+        // Remove previous handler if it exists to avoid duplicates
+        container._spaceHandler &&
+          document.removeEventListener("keydown", container._spaceHandler);
+
+        const handler = (e) => {
+          // Only trigger on Space key when not focusing an input or textarea
+          if (
+            e.code === "Space" &&
+            document.activeElement.tagName !== "INPUT" &&
+            document.activeElement.tagName !== "TEXTAREA"
+          ) {
+            e.preventDefault();
+            // Trigger HTMX event to refresh the fact
+            htmx.trigger(container, "refreshFact");
+          }
+        };
+
+        // Store the handler reference for future removal
+        container._spaceHandler = handler;
+        document.addEventListener("keydown", handler);
+      }
+
+      // Reattach the Spacebar handler after each HTMX swap
+      document.body.addEventListener("htmx:afterSwap", (evt) => {
+        if (evt.detail.target.id === "fact-container") {
+          attachSpaceTrigger();
+        }
+      });
+
+      // Initial attachment when page loads
+      attachSpaceTrigger();
+    </script>
+  </body>
+</html>

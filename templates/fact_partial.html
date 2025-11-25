@@ -1,0 +1,101 @@
+<!-- templates/fact_partial.html -->
+<div
+  class="w-full max-w-2xl glass rounded-2xl p-8 m-4 shadow-2xl transform transition duration-400 ease-out"
+>
+  <div class="flex items-start gap-4">
+    <!-- fancy icon / badge -->
+    <div class="flex-shrink-0">
+      <div
+        class="w-14 h-14 rounded-xl bg-indigo-600/90 flex items-center justify-center text-white text-2xl font-bold shadow-lg"
+      >
+        💡
+      </div>
+    </div>
+
+    <div class="flex-1">
+      <!-- animated fact text -->
+      <p
+        class="text-white text-xl sm:text-2xl font-semibold leading-relaxed animate-fade-in"
+      >
+        {{ fact.text }}
+      </p>
+
+      <div class="mt-4 flex items-center justify-between">
+        <div class="text-indigo-200 text-sm">
+          Fact ID: <span class="font-medium text-indigo-50">{{ fact.id }}</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- New Fact button -->
+          <button
+            class="ripple bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow"
+            hx-get="/fact"
+            hx-target="#fact-container"
+            hx-swap="innerHTML"
+            hx-indicator="#spinner"
+          >
+            New Fact
+          </button>
+
+          <!-- spinner indicator (hidden by default, shown for HTMX) -->
+          <div id="spinner" class="htmx-indicator hidden">
+            <svg
+              class="w-8 h-8 text-indigo-300 animate-spin"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v8z"
+              ></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- subtle decorative underline -->
+      <div
+        class="mt-6 h-0.5 bg-gradient-to-r from-transparent via-indigo-400 to-transparent rounded"
+      ></div>
+
+      <!-- small note -->
+      <div class="mt-3 text-indigo-200/60 text-sm">
+        Tip: press
+        <span class="bg-indigo-800/30 px-2 py-0.5 rounded">Space</span> to fetch
+        another fact.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.36s ease-out both;
+    }
+
+    /* show htmx indicator while loading (htmx adds 'htmx-request' class) */
+    .htmx-indicator {
+      display: none;
+    }
+    /* htmx will add the attribute 'hx-request' to the container during request, but classes differ by version.
+       The simplest is to rely on .htmx-indicator behavior: HTMX shows elements with class htmx-indicator automatically. */
+  </style>
+</div>
